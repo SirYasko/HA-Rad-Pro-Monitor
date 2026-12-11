@@ -1,0 +1,6 @@
+# macOS / Windows junk
+.DS_Store
+._*
+Thumbs.db
+__pycache__/
+*.pyc
