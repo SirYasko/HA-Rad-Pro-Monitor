@@ -18,9 +18,7 @@
   "loggers": [
     "custom_components.radpro_monitor"
   ],
-  "requirements": [
-    "pyserial>=3.5"
-  ],
+  "requirements": [],
   "usb": [
     {
       "vid": "0483",
