@@ -149,7 +149,9 @@ Other settings (alarm thresholds, tube sensitivity, units, display, sound) canno
 ## Support
 
 - Bugs and ideas: https://github.com/SirYasko/HA-Rad-Pro-Monitor/issues
-- If this saves you time: https://buymeacoffee.com/siryasko ☕
+- If this saves you time
+
+[!["Buy Me A Coffee"](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://www.buymeacoffee.com/siryasko)
 
 Rad Pro firmware is made by [Gissio](https://github.com/Gissio/radpro) – this integration is an independent project.
 
