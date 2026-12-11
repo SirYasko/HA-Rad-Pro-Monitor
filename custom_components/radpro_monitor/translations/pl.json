@@ -1,0 +1,236 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Rad Pro",
+        "description": "Wybierz port szeregowy licznika Geigera z firmware Rad Pro.",
+        "data": {
+          "port": "Port szeregowy"
+        }
+      },
+      "confirm": {
+        "title": "Znaleziono Rad Pro",
+        "description": "Dodać **{hardware}** ({firmware}) na `{port}`?"
+      }
+    },
+    "error": {
+      "cannot_connect": "Brak odpowiedzi Rad Pro na tym porcie. Sprawdź kabel i czy licznik jest włączony (w niektórych modelach włącz w ustawieniach tryb danych USB)."
+    },
+    "abort": {
+      "already_configured": "To urządzenie jest już skonfigurowane.",
+      "cannot_connect": "Urządzenie nie odpowiedziało."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opcje Rad Pro",
+        "data": {
+          "scan_interval": "Interwał odczytu"
+        },
+        "data_description": {
+          "scan_interval": "Częstość zliczeń i moc dawki są uśredniane w tym okresie z licznika impulsów. Dłuższy interwał = mniej szumu."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "dose_rate": {
+        "name": "Moc dawki (interwał)"
+      },
+      "count_rate": {
+        "name": "Częstość zliczeń (interwał)"
+      },
+      "instant_count_rate": {
+        "name": "Chwilowa częstość zliczeń"
+      },
+      "accumulated_dose": {
+        "name": "Dawka skumulowana",
+        "state_attributes": {
+          "since": {
+            "name": "Od"
+          }
+        }
+      },
+      "pulse_count": {
+        "name": "Liczba impulsów"
+      },
+      "battery_voltage": {
+        "name": "Napięcie baterii"
+      },
+      "tube_time": {
+        "name": "Czas pracy tuby"
+      },
+      "sensitivity": {
+        "name": "Czułość tuby"
+      },
+      "clock_offset": {
+        "name": "Odchyłka zegara"
+      },
+      "tube_type": {
+        "name": "Typ tuby"
+      },
+      "electric_field": {
+        "name": "Pole elektryczne"
+      },
+      "magnetic_field": {
+        "name": "Pole magnetyczne"
+      },
+      "battery": {
+        "name": "Bateria"
+      },
+      "dead_time": {
+        "name": "Czas martwy tuby"
+      },
+      "dead_time_compensation": {
+        "name": "Kompensacja czasu martwego"
+      },
+      "hv_frequency": {
+        "name": "Częstotliwość generatora WN"
+      },
+      "hv_duty_cycle": {
+        "name": "Wypełnienie generatora WN"
+      },
+      "time_zone": {
+        "name": "Strefa czasowa"
+      },
+      "count_rate_cps": {
+        "name": "Częstość zliczeń (interwał, cps)"
+      },
+      "instant_dose_rate": {
+        "name": "Chwilowa moc dawki"
+      },
+      "count_rate_precision": {
+        "name": "Dokładność (interwał)"
+      },
+      "instant_precision": {
+        "name": "Dokładność (chwilowa)",
+        "state_attributes": {
+          "averaging": {
+            "name": "Uśrednianie w liczniku",
+            "state": {
+              "adaptive_fast": "Adaptacyjne szybkie",
+              "adaptive_precision": "Adaptacyjne precyzyjne",
+              "1_minute": "1 minuta",
+              "unknown": "Nieznane"
+            }
+          }
+        }
+      },
+      "instant_count_rate_cps": {
+        "name": "Chwilowa częstość zliczeń (cps)"
+      },
+      "average_dose_rate": {
+        "name": "Średnia moc dawki",
+        "state_attributes": {
+          "since": {
+            "name": "Od"
+          }
+        }
+      },
+      "average_count_rate": {
+        "name": "Średnia częstość zliczeń",
+        "state_attributes": {
+          "since": {
+            "name": "Od"
+          }
+        }
+      },
+      "average_precision": {
+        "name": "Dokładność (średnia)",
+        "state_attributes": {
+          "since": {
+            "name": "Od"
+          }
+        }
+      },
+      "average_count_rate_cps": {
+        "name": "Średnia częstość zliczeń (cps)",
+        "state_attributes": {
+          "since": {
+            "name": "Od"
+          }
+        }
+      }
+    },
+    "button": {
+      "sync_clock": {
+        "name": "Synchronizuj zegar"
+      },
+      "import_datalog": {
+        "name": "Importuj dziennik pomiarów"
+      },
+      "clear_datalog": {
+        "name": "Wyczyść dziennik pomiarów"
+      },
+      "reset_dose": {
+        "name": "Zeruj średnią i dawkę"
+      }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "Podłączony"
+      }
+    },
+    "switch": {
+      "auto_clock_sync": {
+        "name": "Automatyczna synchronizacja zegara"
+      }
+    },
+    "number": {
+      "scan_interval": {
+        "name": "Interwał odczytu"
+      }
+    }
+  },
+  "services": {
+    "get_random": {
+      "name": "Pobierz dane losowe",
+      "description": "Prawdziwie losowe bajty z generatora licznika (oparte na rozpadzie promieniotwórczym). Przy tle naturalnym powolne: ok. 1 bajt na kilka impulsów.",
+      "fields": {
+        "device_id": {
+          "name": "Urządzenie",
+          "description": "Licznik Rad Pro. Opcjonalne, gdy skonfigurowany jest tylko jeden."
+        },
+        "length": {
+          "name": "Długość",
+          "description": "Liczba bajtów (1–64)."
+        }
+      }
+    },
+    "set_tube_counters": {
+      "name": "Ustaw liczniki tuby",
+      "description": "Ustawia licznik impulsów i/lub czas pracy tuby, np. po wymianie tuby (0 = zerowanie). Zeruje też dawkę skumulowaną.",
+      "fields": {
+        "device_id": {
+          "name": "Urządzenie",
+          "description": "Licznik Rad Pro. Opcjonalne, gdy skonfigurowany jest tylko jeden."
+        },
+        "pulse_count": {
+          "name": "Liczba impulsów",
+          "description": "Nowa liczba impulsów tuby."
+        },
+        "tube_time": {
+          "name": "Czas pracy tuby",
+          "description": "Nowy czas pracy tuby w godzinach."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "device_required": {
+      "message": "Skonfigurowano kilka liczników Rad Pro – wybierz urządzenie."
+    },
+    "device_not_found": {
+      "message": "To urządzenie nie jest załadowanym licznikiem Rad Pro."
+    },
+    "not_enough_random": {
+      "message": "Licznik nie zebrał jeszcze dość danych losowych – spróbuj później lub z mniejszą długością."
+    },
+    "clear_too_early": {
+      "message": "Licznik jest podłączony zbyt krótko – zapisy z ostatnich godzin nie trafiły jeszcze do Home Assistant. Spróbuj ponownie po {time}."
+    }
+  }
+}

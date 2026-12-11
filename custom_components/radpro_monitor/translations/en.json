@@ -1,0 +1,236 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Rad Pro",
+        "description": "Select the serial port of a Geiger counter running Rad Pro firmware.",
+        "data": {
+          "port": "Serial port"
+        }
+      },
+      "confirm": {
+        "title": "Rad Pro found",
+        "description": "Add **{hardware}** ({firmware}) on `{port}`?"
+      }
+    },
+    "error": {
+      "cannot_connect": "No Rad Pro answer on this port. Check the cable and that the device is switched on (on some models enable USB data mode in the settings)."
+    },
+    "abort": {
+      "already_configured": "This device is already configured.",
+      "cannot_connect": "The device did not answer."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Rad Pro options",
+        "data": {
+          "scan_interval": "Polling interval"
+        },
+        "data_description": {
+          "scan_interval": "Count rate and dose rate are averaged over this interval from the pulse counter. Longer interval = less noise."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "dose_rate": {
+        "name": "Dose rate (interval)"
+      },
+      "count_rate": {
+        "name": "Count rate (interval)"
+      },
+      "instant_count_rate": {
+        "name": "Instantaneous count rate"
+      },
+      "accumulated_dose": {
+        "name": "Accumulated dose",
+        "state_attributes": {
+          "since": {
+            "name": "Since"
+          }
+        }
+      },
+      "pulse_count": {
+        "name": "Pulse count"
+      },
+      "battery_voltage": {
+        "name": "Battery voltage"
+      },
+      "tube_time": {
+        "name": "Tube lifetime"
+      },
+      "sensitivity": {
+        "name": "Tube sensitivity"
+      },
+      "clock_offset": {
+        "name": "Clock offset"
+      },
+      "tube_type": {
+        "name": "Tube type"
+      },
+      "electric_field": {
+        "name": "Electric field"
+      },
+      "magnetic_field": {
+        "name": "Magnetic field"
+      },
+      "battery": {
+        "name": "Battery"
+      },
+      "dead_time": {
+        "name": "Tube dead time"
+      },
+      "dead_time_compensation": {
+        "name": "Dead-time compensation"
+      },
+      "hv_frequency": {
+        "name": "HV generator frequency"
+      },
+      "hv_duty_cycle": {
+        "name": "HV generator duty cycle"
+      },
+      "time_zone": {
+        "name": "Time zone"
+      },
+      "count_rate_cps": {
+        "name": "Count rate (interval, cps)"
+      },
+      "instant_dose_rate": {
+        "name": "Instantaneous dose rate"
+      },
+      "count_rate_precision": {
+        "name": "Precision (interval)"
+      },
+      "instant_precision": {
+        "name": "Precision (instantaneous)",
+        "state_attributes": {
+          "averaging": {
+            "name": "Device averaging",
+            "state": {
+              "adaptive_fast": "Adaptive fast",
+              "adaptive_precision": "Adaptive precision",
+              "1_minute": "1 minute",
+              "unknown": "Unknown"
+            }
+          }
+        }
+      },
+      "instant_count_rate_cps": {
+        "name": "Instantaneous count rate (cps)"
+      },
+      "average_dose_rate": {
+        "name": "Average dose rate",
+        "state_attributes": {
+          "since": {
+            "name": "Since"
+          }
+        }
+      },
+      "average_count_rate": {
+        "name": "Average count rate",
+        "state_attributes": {
+          "since": {
+            "name": "Since"
+          }
+        }
+      },
+      "average_precision": {
+        "name": "Precision (average)",
+        "state_attributes": {
+          "since": {
+            "name": "Since"
+          }
+        }
+      },
+      "average_count_rate_cps": {
+        "name": "Average count rate (cps)",
+        "state_attributes": {
+          "since": {
+            "name": "Since"
+          }
+        }
+      }
+    },
+    "button": {
+      "sync_clock": {
+        "name": "Sync clock"
+      },
+      "import_datalog": {
+        "name": "Import data log"
+      },
+      "clear_datalog": {
+        "name": "Clear data log"
+      },
+      "reset_dose": {
+        "name": "Reset average and dose"
+      }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "Connected"
+      }
+    },
+    "switch": {
+      "auto_clock_sync": {
+        "name": "Auto clock sync"
+      }
+    },
+    "number": {
+      "scan_interval": {
+        "name": "Polling interval"
+      }
+    }
+  },
+  "services": {
+    "get_random": {
+      "name": "Get random data",
+      "description": "True random bytes from the counter's generator (based on radioactive decay). Slow at background radiation: about 1 byte per several pulses.",
+      "fields": {
+        "device_id": {
+          "name": "Device",
+          "description": "Rad Pro counter. Optional when only one is configured."
+        },
+        "length": {
+          "name": "Length",
+          "description": "Number of bytes (1–64)."
+        }
+      }
+    },
+    "set_tube_counters": {
+      "name": "Set tube counters",
+      "description": "Set the tube's lifetime pulse count and/or lifetime, e.g. after replacing the tube (0 = reset). Also resets the accumulated dose.",
+      "fields": {
+        "device_id": {
+          "name": "Device",
+          "description": "Rad Pro counter. Optional when only one is configured."
+        },
+        "pulse_count": {
+          "name": "Pulse count",
+          "description": "New lifetime pulse count."
+        },
+        "tube_time": {
+          "name": "Tube lifetime",
+          "description": "New tube lifetime in hours."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "device_required": {
+      "message": "Several Rad Pro counters are configured – select a device."
+    },
+    "device_not_found": {
+      "message": "This device is not a loaded Rad Pro counter."
+    },
+    "not_enough_random": {
+      "message": "The counter has not collected enough random data yet – try again later or with a smaller length."
+    },
+    "clear_too_early": {
+      "message": "The counter has not been connected long enough – records of the last hours are not in Home Assistant yet. Try again after {time}."
+    }
+  }
+}

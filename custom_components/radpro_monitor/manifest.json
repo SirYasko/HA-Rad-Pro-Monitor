@@ -1,0 +1,37 @@
+{
+  "domain": "radpro_monitor",
+  "name": "Rad Pro Monitor",
+  "after_dependencies": [
+    "recorder"
+  ],
+  "codeowners": [
+    "@SirYasko"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "usb"
+  ],
+  "documentation": "https://github.com/SirYasko/HA-Rad-Pro-Monitor",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/SirYasko/HA-Rad-Pro-Monitor/issues",
+  "loggers": [
+    "custom_components.radpro_monitor"
+  ],
+  "requirements": [
+    "pyserial>=3.5"
+  ],
+  "usb": [
+    {
+      "vid": "0483",
+      "pid": "5740",
+      "manufacturer": "*gissio*"
+    },
+    {
+      "vid": "0483",
+      "pid": "5740",
+      "description": "*rad pro*"
+    }
+  ],
+  "version": "1.0.0"
+}

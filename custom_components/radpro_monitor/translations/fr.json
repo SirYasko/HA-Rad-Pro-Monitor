@@ -1,0 +1,236 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Rad Pro",
+        "description": "Sélectionnez le port série d'un compteur Geiger équipé du firmware Rad Pro.",
+        "data": {
+          "port": "Port série"
+        }
+      },
+      "confirm": {
+        "title": "Rad Pro détecté",
+        "description": "Ajouter **{hardware}** ({firmware}) sur `{port}` ?"
+      }
+    },
+    "error": {
+      "cannot_connect": "Aucune réponse de Rad Pro sur ce port. Vérifiez le câble et que l'appareil est allumé (sur certains modèles, activez le mode données USB dans les paramètres)."
+    },
+    "abort": {
+      "already_configured": "Cet appareil est déjà configuré.",
+      "cannot_connect": "L'appareil n'a pas répondu."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options Rad Pro",
+        "data": {
+          "scan_interval": "Intervalle de lecture"
+        },
+        "data_description": {
+          "scan_interval": "Le taux de comptage et le débit de dose sont moyennés sur cet intervalle à partir du compteur d'impulsions. Intervalle plus long = moins de bruit."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "dose_rate": {
+        "name": "Débit de dose (intervalle)"
+      },
+      "count_rate": {
+        "name": "Taux de comptage (intervalle)"
+      },
+      "instant_count_rate": {
+        "name": "Taux de comptage instantané"
+      },
+      "accumulated_dose": {
+        "name": "Dose cumulée",
+        "state_attributes": {
+          "since": {
+            "name": "Depuis"
+          }
+        }
+      },
+      "pulse_count": {
+        "name": "Nombre d'impulsions"
+      },
+      "battery_voltage": {
+        "name": "Tension de la batterie"
+      },
+      "tube_time": {
+        "name": "Durée d'utilisation du tube"
+      },
+      "sensitivity": {
+        "name": "Sensibilité du tube"
+      },
+      "clock_offset": {
+        "name": "Décalage de l'horloge"
+      },
+      "tube_type": {
+        "name": "Type de tube"
+      },
+      "electric_field": {
+        "name": "Champ électrique"
+      },
+      "magnetic_field": {
+        "name": "Champ magnétique"
+      },
+      "battery": {
+        "name": "Batterie"
+      },
+      "dead_time": {
+        "name": "Temps mort du tube"
+      },
+      "dead_time_compensation": {
+        "name": "Compensation du temps mort"
+      },
+      "hv_frequency": {
+        "name": "Fréquence du générateur HT"
+      },
+      "hv_duty_cycle": {
+        "name": "Rapport cyclique du générateur HT"
+      },
+      "time_zone": {
+        "name": "Fuseau horaire"
+      },
+      "count_rate_cps": {
+        "name": "Taux de comptage (intervalle, cps)"
+      },
+      "instant_dose_rate": {
+        "name": "Débit de dose instantané"
+      },
+      "count_rate_precision": {
+        "name": "Précision (intervalle)"
+      },
+      "instant_precision": {
+        "name": "Précision (instantanée)",
+        "state_attributes": {
+          "averaging": {
+            "name": "Moyennage du compteur",
+            "state": {
+              "adaptive_fast": "Adaptatif rapide",
+              "adaptive_precision": "Adaptatif précis",
+              "1_minute": "1 minute",
+              "unknown": "Inconnu"
+            }
+          }
+        }
+      },
+      "instant_count_rate_cps": {
+        "name": "Taux de comptage instantané (cps)"
+      },
+      "average_dose_rate": {
+        "name": "Débit de dose moyen",
+        "state_attributes": {
+          "since": {
+            "name": "Depuis"
+          }
+        }
+      },
+      "average_count_rate": {
+        "name": "Taux de comptage moyen",
+        "state_attributes": {
+          "since": {
+            "name": "Depuis"
+          }
+        }
+      },
+      "average_precision": {
+        "name": "Précision (moyenne)",
+        "state_attributes": {
+          "since": {
+            "name": "Depuis"
+          }
+        }
+      },
+      "average_count_rate_cps": {
+        "name": "Taux de comptage moyen (cps)",
+        "state_attributes": {
+          "since": {
+            "name": "Depuis"
+          }
+        }
+      }
+    },
+    "button": {
+      "sync_clock": {
+        "name": "Synchroniser l'horloge"
+      },
+      "import_datalog": {
+        "name": "Importer le journal de mesures"
+      },
+      "clear_datalog": {
+        "name": "Effacer le journal de mesures"
+      },
+      "reset_dose": {
+        "name": "Réinitialiser moyenne et dose"
+      }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "Connecté"
+      }
+    },
+    "switch": {
+      "auto_clock_sync": {
+        "name": "Synchronisation automatique de l'horloge"
+      }
+    },
+    "number": {
+      "scan_interval": {
+        "name": "Intervalle de lecture"
+      }
+    }
+  },
+  "services": {
+    "get_random": {
+      "name": "Obtenir des données aléatoires",
+      "description": "Octets véritablement aléatoires issus du générateur du compteur (basé sur la désintégration radioactive). Lent avec le rayonnement de fond : environ 1 octet pour plusieurs impulsions.",
+      "fields": {
+        "device_id": {
+          "name": "Appareil",
+          "description": "Compteur Rad Pro. Facultatif si un seul est configuré."
+        },
+        "length": {
+          "name": "Longueur",
+          "description": "Nombre d'octets (1–64)."
+        }
+      }
+    },
+    "set_tube_counters": {
+      "name": "Définir les compteurs du tube",
+      "description": "Définit le nombre total d'impulsions et/ou la durée d'utilisation du tube, p. ex. après le remplacement du tube (0 = remise à zéro). Remet également à zéro la dose cumulée.",
+      "fields": {
+        "device_id": {
+          "name": "Appareil",
+          "description": "Compteur Rad Pro. Facultatif si un seul est configuré."
+        },
+        "pulse_count": {
+          "name": "Nombre d'impulsions",
+          "description": "Nouveau nombre total d'impulsions."
+        },
+        "tube_time": {
+          "name": "Durée d'utilisation du tube",
+          "description": "Nouvelle durée d'utilisation du tube en heures."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "device_required": {
+      "message": "Plusieurs compteurs Rad Pro sont configurés : sélectionnez un appareil."
+    },
+    "device_not_found": {
+      "message": "Cet appareil n'est pas un compteur Rad Pro chargé."
+    },
+    "not_enough_random": {
+      "message": "Le compteur n'a pas encore collecté assez de données aléatoires : réessayez plus tard ou avec une longueur plus petite."
+    },
+    "clear_too_early": {
+      "message": "Le compteur n'est pas connecté depuis assez longtemps : les mesures des dernières heures ne sont pas encore dans Home Assistant. Réessayez après {time}."
+    }
+  }
+}
