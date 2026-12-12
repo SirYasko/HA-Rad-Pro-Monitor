@@ -48,18 +48,23 @@ class _Hour:
     max_cpm: float = 0.0
 
 
-def parse_datalog(raw: str) -> list[list[tuple[int, int]]]:
-    """Return logging sessions as lists of (unix time, pulse count)."""
+def parse_datalog(raw: str) -> tuple[list[list[tuple[int, int]]], bool]:
+    """Return logging sessions as lists of (unix time, pulse count).
+
+    The flag is False when the device stopped the download with ERROR: the
+    records after that point are missing.
+    """
     records = raw.split(";")
     if not records or not records[0]:
-        return []
+        return [], True
     fields = records[0].split(",")
     try:
         t_idx, p_idx = fields.index("time"), fields.index("tubePulseCount")
     except ValueError:
         _LOGGER.warning("Unknown data log format: %s", records[0])
-        return []
+        return [], True
     sessions: list[list[tuple[int, int]]] = [[]]
+    complete = True
     for rec in records[1:]:
         if rec == "":
             if sessions[-1]:
@@ -67,13 +72,14 @@ def parse_datalog(raw: str) -> list[list[tuple[int, int]]]:
             continue
         if rec == "ERROR":
             _LOGGER.warning("Data log download was interrupted by the device")
+            complete = False
             break
         parts = rec.split(",")
         try:
             sessions[-1].append((int(parts[t_idx]), int(parts[p_idx])))
         except (IndexError, ValueError):
             continue
-    return [s for s in sessions if len(s) > 1]
+    return [s for s in sessions if len(s) > 1], complete
 
 
 def bucket_hours(sessions: list[list[tuple[int, int]]]) -> dict[int, _Hour]:
@@ -122,7 +128,7 @@ async def async_import_datalog(
     raw = await hass.async_add_executor_job(
         coordinator.client.request_long, f"GET datalog {since}", DOWNLOAD_TIMEOUT
     )
-    sessions = parse_datalog(raw)
+    sessions, downloaded = parse_datalog(raw)
     n_records = sum(len(s) for s in sessions)
 
     # Leave the current and the previous hour to the recorder.
@@ -135,12 +141,15 @@ async def async_import_datalog(
     }
 
     sensitivity = coordinator.data.sensitivity if coordinator.data else None
-    imported, complete = 0, True
+    # An interrupted download: import what arrived, but keep the mark where it
+    # was, so the missing records are downloaded again on the next try.
+    imported, complete = 0, downloaded
     if hours:
         if sensitivity:
-            imported, complete = await _async_import(
+            imported, stats_ready = await _async_import(
                 hass, coordinator, hours, sensitivity
             )
+            complete = complete and stats_ready
         else:
             complete = False
 
@@ -156,7 +165,8 @@ async def async_import_datalog(
     )
     if not complete:
         _LOGGER.info(
-            "%s: statistics of the sensors do not exist yet – will retry",
+            "%s: data log import not complete (download interrupted or "
+            "statistics not created yet) – will retry",
             coordinator.config_entry.title,
         )
         return -1

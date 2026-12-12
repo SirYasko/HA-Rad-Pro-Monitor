@@ -9,6 +9,7 @@ import voluptuous as vol
 
 from homeassistant.components import usb
 from homeassistant.config_entries import (
+    ConfigEntryState,
     ConfigFlow,
     ConfigFlowResult,
     OptionsFlowWithReload,
@@ -79,6 +80,15 @@ class RadProConfigFlow(ConfigFlow, domain=DOMAIN):
         port = await self.hass.async_add_executor_job(
             usb.get_serial_by_id, discovery_info.device
         )
+        # A counter that is already set up: do not open its port a second time
+        # while the running integration is talking to it. If its entry is
+        # waiting for the device (unplugged at start), start it right away
+        # instead of at the next retry, which can be up to 10 minutes away.
+        for entry in self._async_current_entries(include_ignore=False):
+            if entry.data.get(CONF_PORT) == port:
+                if entry.state is ConfigEntryState.SETUP_RETRY:
+                    self.hass.config_entries.async_schedule_reload(entry.entry_id)
+                return self.async_abort(reason="already_configured")
         try:
             identity = await self._async_probe(port)
         except RadProError:

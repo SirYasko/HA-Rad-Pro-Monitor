@@ -231,6 +231,9 @@
     },
     "clear_too_early": {
       "message": "Licznik jest podłączony zbyt krótko – zapisy z ostatnich godzin nie trafiły jeszcze do Home Assistant. Spróbuj ponownie po {time}."
+    },
+    "no_device_loaded": {
+      "message": "Żaden licznik Rad Pro nie jest podłączony i załadowany."
     }
   }
 }

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import asyncio
 import logging
 import time
 
@@ -72,14 +73,14 @@ class RadProData:
     instant_count_rate: float | None = None  # cpm reported by the device
     dose_rate: float | None = None  # µSv/h
     pulse_count: int | None = None
-    accumulated_dose: float | None = None  # µSv over the tube lifetime
+    accumulated_dose: float | None = None  # µSv since the last dose reset
     sensitivity: float | None = None
     battery_voltage: float | None = None
     battery_level: int | None = None
     tube_time: float | None = None  # seconds
     clock_offset: int | None = None
     time_zone: str | None = None
-    time_zone_hours: float | None = None  # device clock minus HA clock, seconds
+    time_zone_hours: float | None = None  # device time zone, hours from UTC
     extra: dict[str, float] = field(default_factory=dict)
 
 
@@ -110,6 +111,7 @@ class RadProCoordinator(DataUpdateCoordinator[RadProData]):
         self._import_due = True
         self._last_import = 0.0
         self._importing = False
+        self._import_lock = asyncio.Lock()
         self.connected_since: float | None = None  # wall clock, for clear_datalog
         self._last_clock_check = 0.0  # monotonic; 0 = check at next poll
         self._syncing = False
@@ -251,11 +253,14 @@ class RadProCoordinator(DataUpdateCoordinator[RadProData]):
         """Import new data log records now; returns hours imported."""
         from .datalog import async_import_datalog  # noqa: PLC0415 - needs recorder
 
-        self._importing = True
-        try:
-            hours = await async_import_datalog(self.hass, self)
-        finally:
-            self._importing = False
+        # One import at a time: a second one (button during the automatic
+        # import) waits and then finds only what is still new.
+        async with self._import_lock:
+            self._importing = True
+            try:
+                hours = await async_import_datalog(self.hass, self)
+            finally:
+                self._importing = False
         self._import_due = False
         self._last_import = time.monotonic()
         if hours < 0:
@@ -408,7 +413,7 @@ class RadProCoordinator(DataUpdateCoordinator[RadProData]):
         def _sync() -> None:
             # Time zone first, so the display is right as soon as the time is set.
             try:
-                self.client.request(f"SET deviceTimeZone {hours:.1f}")
+                self.client.request(f"SET deviceTimeZone {hours:g}")  # 5.75, not 5.8
             except RadProCommandError:
                 _LOGGER.debug("Device does not support SET deviceTimeZone")
             self.client.request(f"SET deviceTime {int(time.time())}")

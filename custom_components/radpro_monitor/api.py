@@ -103,26 +103,32 @@ class RadProClient:
     def request(self, command: str) -> str:
         """Send one command and return the payload after 'OK'."""
         with self._lock:
-            ser = self._open()
-            try:
-                ser.reset_input_buffer()
-                ser.write(f"{command}\r\n".encode("ascii"))
-                line = ser.readline().decode("ascii", errors="replace").strip()
-            except PORT_ERRORS as err:
-                # Port is gone: close it so the next request reopens the
-                # /dev/serial/by-id path, which then points at the new tty.
-                self._close()
-                raise RadProError(f"{command}: {err}") from err
-            if line == "OK" or line.startswith("OK "):
-                return line[3:]
-            if line == "ERROR":
-                raise RadProCommandError(command)
-            # Timeout or garbage: drop the connection so the next call starts clean.
+            return self._request(command)
+
+    def _request(self, command: str) -> str:
+        """request() without taking the lock."""
+        ser = self._open()
+        try:
+            ser.reset_input_buffer()
+            ser.write(f"{command}\r\n".encode("ascii"))
+            line = ser.readline().decode("ascii", errors="replace").strip()
+        except PORT_ERRORS as err:
+            # Port is gone: close it so the next request reopens the
+            # /dev/serial/by-id path, which then points at the new tty.
             self._close()
-            raise RadProError(f"{command}: unexpected response {line!r}")
+            raise RadProError(f"{command}: {err}") from err
+        if line == "OK" or line.startswith("OK "):
+            return line[3:]
+        if line == "ERROR":
+            raise RadProCommandError(command)
+        # Timeout or garbage: drop the connection so the next call starts clean.
+        self._close()
+        raise RadProError(f"{command}: unexpected response {line!r}")
 
     def request_long(self, command: str, timeout: float) -> str:
         """Like request(), for slow answers such as the data log."""
+        # One lock for the whole exchange, so no other request can run with
+        # the long timeout or reset it in the middle of the download.
         with self._lock:
             ser = self._open()
             try:
@@ -130,10 +136,9 @@ class RadProClient:
             except PORT_ERRORS as err:
                 self._close()
                 raise RadProError(f"{command}: {err}") from err
-        try:
-            return self.request(command)
-        finally:
-            with self._lock:
+            try:
+                return self._request(command)
+            finally:
                 if self._serial is not None:
                     try:
                         self._serial.timeout = TIMEOUT

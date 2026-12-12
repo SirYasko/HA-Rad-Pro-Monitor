@@ -231,6 +231,9 @@
     },
     "clear_too_early": {
       "message": "El contador no lleva conectado el tiempo suficiente: los registros de las últimas horas aún no están en Home Assistant. Inténtalo de nuevo después de las {time}."
+    },
+    "no_device_loaded": {
+      "message": "No hay ningún contador Rad Pro conectado y cargado."
     }
   }
 }

@@ -59,6 +59,10 @@ def _coordinator(hass: HomeAssistant, device_id: str | None) -> RadProCoordinato
     if device_id:
         device = dr.async_get(hass).async_get(device_id)
         entries = [e for e in entries if device and e.entry_id in device.config_entries]
+    if not device_id and not entries:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN, translation_key="no_device_loaded"
+        )
     if len(entries) != 1:
         raise ServiceValidationError(
             translation_domain=DOMAIN,
@@ -73,7 +77,7 @@ async def _get_random(call: ServiceCall) -> ServiceResponse:
     try:
         data = await coordinator.async_random_bytes(length)
     except UpdateFailed as err:
-        raise ServiceValidationError(str(err)) from err
+        raise HomeAssistantError(f"Rad Pro: {err}") from err
     if len(data) < length:
         raise ServiceValidationError(
             translation_domain=DOMAIN, translation_key="not_enough_random"

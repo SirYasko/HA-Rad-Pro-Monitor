@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.1 – 2026-12-12
+
+### Fixed
+- USB discovery no longer opens the port of a counter that is already set up (could mix up its answers at start-up or after a replug).
+- An interrupted data log download no longer marks the missing hours as imported – they are downloaded again on the next try.
+- Two data log imports (button during the automatic import) no longer run at the same time; the long download timeout is set and used under one lock.
+- A port that disappears (unplug, USB reset) is closed and reopened, so entities come back by themselves after a replug; a counter plugged in while Home Assistant waits for it starts at once instead of at the next retry (up to 10 min).
+- Time zones with quarter hours (e.g. UTC+5:45) are sent exactly, not rounded.
+- `get_random` reports a counter error as a device error, and actions say so when no counter is loaded.
+- README: precision note moved below the entity table.
+
 ## 1.0.0 – 2026-12-11
 
 First release.

@@ -231,6 +231,9 @@
     },
     "clear_too_early": {
       "message": "Le compteur n'est pas connecté depuis assez longtemps : les mesures des dernières heures ne sont pas encore dans Home Assistant. Réessayez après {time}."
+    },
+    "no_device_loaded": {
+      "message": "Aucun compteur Rad Pro n'est connecté et chargé."
     }
   }
 }

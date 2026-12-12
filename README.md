@@ -52,7 +52,6 @@ Home Assistant integration for **Geiger counters running [Rad Pro](https://githu
 | `sensor.radpro_<device>_instant_precision` | ±% | Confidence interval of the device's instantaneous rate – **the ±% on the counter's screen**. The averaging mode (adaptive fast / adaptive precision / 1 minute) is detected from the rate itself and shown as attribute `averaging` |
 | `sensor.radpro_<device>_count_rate_precision` | ±% | Confidence interval of the averaged count rate. Longer polling interval = more pulses = better precision |
 
-Both precision sensors use Rad Pro's own formula (`getConfidenceInterval()` in the firmware: 1.96/√n + 0.921/(n + 0.341), 95 %).
 | `sensor.radpro_<device>_average_dose_rate` | µSv/h | Average since the last **Reset average and dose** – pulses ÷ tube running time, like the counter's *Average* screen |
 | `sensor.radpro_<device>_average_count_rate` | cpm | The same in cpm |
 | `sensor.radpro_<device>_average_count_rate_cps` | cps | The same in counts per second |
@@ -69,6 +68,8 @@ Both precision sensors use Rad Pro's own formula (`getConfidenceInterval()` in t
 | `button.radpro_<device>_clear_datalog` | – | Import, then erase the data log on the device (disabled by default) |
 | *Diagnostic:* pulse count, battery (%, Li-ion devices), battery voltage, tube lifetime, tube sensitivity, tube type, time zone, clock offset | | |
 | *Diagnostic, disabled by default, if supported:* tube dead time, dead-time compensation, HV generator frequency and duty cycle | | |
+
+All precision sensors use Rad Pro's own formula (`getConfidenceInterval()` in the firmware: 1.96/√n + 0.921/(n + 0.341), 95 %).
 
 `<device>` is the model plus the last 4 characters of the Rad Pro device ID, e.g. `fnirsi_gc_01_0020` – so several counters, even of the same model, never collide. The device name follows the same rule (*FNIRSI GC-01 0020*).
 

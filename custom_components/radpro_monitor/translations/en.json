@@ -231,6 +231,9 @@
     },
     "clear_too_early": {
       "message": "The counter has not been connected long enough – records of the last hours are not in Home Assistant yet. Try again after {time}."
+    },
+    "no_device_loaded": {
+      "message": "No Rad Pro counter is connected and loaded."
     }
   }
 }
